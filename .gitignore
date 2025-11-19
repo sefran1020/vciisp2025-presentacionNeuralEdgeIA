@@ -1,0 +1,17 @@
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+temp_docx/
+
+# Editor files
+*.swp
+*.swo
+*~
+
+# Build files
+node_modules/
