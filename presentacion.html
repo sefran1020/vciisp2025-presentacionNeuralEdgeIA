@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Networks for Solving PDEs on Edge Computing Platforms</title>
+    <style>
+        /*
+        Paleta 60-30-10:
+        60% - Blanco (#FFFFFF)
+        30% - Azul pastel (#A8D5E5)
+        10% - Coral pastel (#F4978E)
+        */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #FFFFFF;
+            color: #2D3748;
+            overflow-x: hidden;
+        }
+
+        .slide {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            padding: 80px 60px 70px 60px;
+            scroll-snap-align: start;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .header-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 65px;
+            background: #FFFFFF;
+            padding: 8px 40px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-bottom: 4px solid #A8D5E5;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-bar img {
+            height: 45px;
+        }
+
+        .footer-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #FFFFFF;
+            padding: 8px 40px;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            border-top: 4px solid #A8D5E5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-bar img {
+            height: 40px;
+        }
+
+        .slide-number {
+            font-size: 1.2rem;
+            color: #A8D5E5;
+            font-weight: bold;
+        }
+
+        /* COVER SLIDE */
+        .cover {
+            background: linear-gradient(135deg, #FFFFFF 0%, #F0F7FA 100%);
+            text-align: center;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .congress-info {
+            margin-bottom: 40px;
+        }
+
+        .congress-name {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #F4978E;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .congress-code {
+            font-size: 2.5rem;
+            color: #5A9CAF;
+            font-weight: bold;
+        }
+
+        .congress-details {
+            font-size: 1.8rem;
+            color: #4A5568;
+            margin: 20px 0 50px;
+        }
+
+        .main-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #2D3748;
+            line-height: 1.2;
+            margin-bottom: 60px;
+            max-width: 1200px;
+        }
+
+        .authors-grid {
+            display: flex;
+            gap: 80px;
+            justify-content: center;
+        }
+
+        .author-box {
+            background: #FFFFFF;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            border: 3px solid #A8D5E5;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .author-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #A8D5E5, #89CFF0);
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .author-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2D3748;
+            margin-bottom: 8px;
+        }
+
+        .author-inst {
+            font-size: 1.2rem;
+            color: #5A9CAF;
+            font-weight: 600;
+        }
+
+        /* CONTENT SLIDES */
+        .slide-title {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2D3748;
+            margin-bottom: 40px;
+            padding-bottom: 15px;
+            border-bottom: 5px solid #F4978E;
+            text-transform: uppercase;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* VISUAL ELEMENTS */
+        .big-number {
+            font-size: 8rem;
+            font-weight: bold;
+            color: #A8D5E5;
+            line-height: 1;
+        }
+
+        .big-label {
+            font-size: 2rem;
+            color: #4A5568;
+            margin-top: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: #F0F7FA;
+            padding: 40px 30px;
+            border-radius: 20px;
+            border: 3px solid #A8D5E5;
+        }
+
+        .stat-value {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #F4978E;
+        }
+
+        .stat-label {
+            font-size: 1.4rem;
+            color: #4A5568;
+            margin-top: 10px;
+        }
+
+        .icon-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+        }
+
+        .icon-item {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            background: #F8FBFC;
+            padding: 25px 30px;
+            border-radius: 15px;
+            border-left: 6px solid #A8D5E5;
+        }
+
+        .icon-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #A8D5E5, #89CFF0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .icon-circle svg {
+            width: 35px;
+            height: 35px;
+            fill: white;
+        }
+
+        .icon-text {
+            font-size: 1.6rem;
+            color: #2D3748;
+            font-weight: 500;
+        }
+
+        .two-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .visual-box {
+            background: #F0F7FA;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .comparison-bar {
+            height: 60px;
+            background: #E2E8F0;
+            border-radius: 30px;
+            margin: 20px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .bar-jetson { background: #89CFF0; width: 95%; }
+        .bar-rpi { background: #FFB5A7; width: 60%; }
+        .bar-asus { background: #86EFAC; width: 90%; }
+
+        .platform-label {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #4A5568;
+            margin-bottom: 5px;
+        }
+
+        .key-points {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .key-point {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 1.8rem;
+            color: #2D3748;
+        }
+
+        .point-bullet {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #F4978E;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .highlight-value {
+            color: #F4978E;
+            font-weight: bold;
+        }
+
+        .diagram-box {
+            background: #FFFFFF;
+            border: 4px solid #A8D5E5;
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .flow-item {
+            background: #A8D5E5;
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: #F4978E;
+        }
+
+        .table-simple {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1.4rem;
+        }
+
+        .table-simple th {
+            background: #A8D5E5;
+            color: white;
+            padding: 20px;
+            text-align: left;
+            font-size: 1.5rem;
+        }
+
+        .table-simple td {
+            padding: 18px 20px;
+            border-bottom: 2px solid #E2E8F0;
+        }
+
+        .table-simple tr:nth-child(even) {
+            background: #F8FBFC;
+        }
+
+        .conclusion-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .conclusion-card {
+            background: #F8FBFC;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            border-top: 6px solid #F4978E;
+        }
+
+        .conclusion-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .conclusion-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #2D3748;
+            margin-bottom: 10px;
+        }
+
+        .conclusion-text {
+            font-size: 1.3rem;
+            color: #4A5568;
+        }
+
+        .case-card {
+            background: linear-gradient(135deg, #FFF5F3, #FFFFFF);
+            border: 3px solid #FFB5A7;
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .case-title {
+            font-size: 2rem;
+            color: #C75D4D;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .case-points {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .case-point {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            font-size: 1.4rem;
+        }
+
+        .case-bullet {
+            width: 30px;
+            height: 30px;
+            background: #89CFF0;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+
+        .ref-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            font-size: 1.1rem;
+        }
+
+        .ref-item {
+            background: #F8FBFC;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border-left: 4px solid #A8D5E5;
+        }
+
+        .ref-num {
+            color: #F4978E;
+            font-weight: bold;
+        }
+
+        /* Navigation */
+        .nav-arrows {
+            position: fixed;
+            right: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1001;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #A8D5E5;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn:hover {
+            background: #F4978E;
+            transform: scale(1.1);
+        }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .progress-dots {
+            position: fixed;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1001;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #E2E8F0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .dot.active {
+            background: #F4978E;
+            transform: scale(1.5);
+        }
+
+        .dot:hover {
+            background: #A8D5E5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-bar">
+        <img src="logoCabecera.png" alt="Logos">
+    </div>
+
+    <div class="nav-arrows">
+        <button class="nav-btn" onclick="prevSlide()">
+            <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+        </button>
+        <button class="nav-btn" onclick="nextSlide()">
+            <svg viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+        </button>
+    </div>
+
+    <div class="progress-dots" id="dots"></div>
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide cover" id="slide-1">
+        <div class="congress-info">
+            <div class="congress-name">V Congreso Internacional de Innovación Social y Productiva</div>
+            <div class="congress-code">VCIISP 2025</div>
+        </div>
+        <div class="congress-details">26-29 Noviembre 2025 | Lambayeque, Perú</div>
+
+        <h1 class="main-title">Neural Networks for Solving PDEs on Edge Computing Platforms</h1>
+
+        <div class="authors-grid">
+            <div class="author-box">
+                <img src="fotos/fcoSegura.png" alt="Segundo F. Segura" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid #A8D5E5; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
+                <div class="author-name">Segundo F. Segura Altamirano</div>
+                <div class="author-inst">UNPRG - Lambayeque</div>
+            </div>
+            <div class="author-box">
+                <img src="fotos/diana.jpeg" alt="Diana M. Castro" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 4px solid #F4978E; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">
+                <div class="author-name">Diana M. Castro Cárdenas</div>
+                <div class="author-inst">UNPRG - Lambayeque</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEMA -->
+    <section class="slide" id="slide-2">
+        <h2 class="slide-title">El Problema</h2>
+        <div class="content-area">
+            <div class="two-cols">
+                <div class="key-points">
+                    <div class="key-point">
+                        <div class="point-bullet">1</div>
+                        <span>Métodos tradicionales (FEM/FDM) requieren <span class="highlight-value">mallas finas</span></span>
+                    </div>
+                    <div class="key-point">
+                        <div class="point-bullet">2</div>
+                        <span>Alto costo computacional en <span class="highlight-value">dispositivos edge</span></span>
+                    </div>
+                    <div class="key-point">
+                        <div class="point-bullet">3</div>
+                        <span>Sin evaluación de PINNs en <span class="highlight-value">SBCs comerciales</span></span>
+                    </div>
+                </div>
+                <div class="visual-box">
+                    <div class="big-number">?</div>
+                    <div class="big-label">¿PINNs en Edge Computing?</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 3: OBJETIVOS -->
+    <section class="slide" id="slide-3">
+        <h2 class="slide-title">Objetivos</h2>
+        <div class="content-area">
+            <!-- Objetivo General -->
+            <div style="background: linear-gradient(135deg, #F8FBFC, #E8F4F8); padding: 25px 35px; border-radius: 20px; border: 3px solid #A8D5E5; margin-bottom: 25px; text-align: center;">
+                <div style="font-size: 1.3rem; font-weight: bold; color: #5A9CAF; margin-bottom: 10px;">OBJETIVO GENERAL</div>
+                <div style="font-size: 1.4rem; color: #2D3748; line-height: 1.5;">
+                    Demostrar que las redes neuronales informadas por física (PINNs) pueden proporcionar soluciones precisas y en tiempo real para EDPs elípticas en computadoras de placa única (SBCs) comerciales
+                </div>
+            </div>
+
+            <div style="font-size: 1.2rem; font-weight: bold; color: #718096; margin-bottom: 15px;">OBJETIVOS ESPECÍFICOS</div>
+
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- Objetivo 1 -->
+                <div style="display: flex; align-items: flex-start; gap: 15px; background: #E8F4F8; padding: 18px 22px; border-radius: 12px; border-left: 5px solid #89CFF0;">
+                    <div style="width: 45px; height: 45px; background: #89CFF0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.4rem; font-weight: bold; flex-shrink: 0;">1</div>
+                    <div>
+                        <div style="font-size: 1.2rem; font-weight: bold; color: #5A9CAF; margin-bottom: 5px;">Evaluar Generalización</div>
+                        <div style="font-size: 1.05rem; color: #2D3748;">Demostrar precisión con ratio 7:1 (900 pts entrenamiento → 6,400 pts verificación)</div>
+                    </div>
+                </div>
+
+                <!-- Objetivo 2 -->
+                <div style="display: flex; align-items: flex-start; gap: 15px; background: #FFF5F3; padding: 18px 22px; border-radius: 12px; border-left: 5px solid #F4978E;">
+                    <div style="width: 45px; height: 45px; background: #F4978E; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.4rem; font-weight: bold; flex-shrink: 0;">2</div>
+                    <div>
+                        <div style="font-size: 1.2rem; font-weight: bold; color: #C75D4D; margin-bottom: 5px;">Análisis de Arquitecturas</div>
+                        <div style="font-size: 1.05rem; color: #2D3748;">Analizar 60 configuraciones (profundidad, ancho, optimizadores)</div>
+                    </div>
+                </div>
+
+                <!-- Objetivo 3 -->
+                <div style="display: flex; align-items: flex-start; gap: 15px; background: #F0FDF4; padding: 18px 22px; border-radius: 12px; border-left: 5px solid #86EFAC;">
+                    <div style="width: 45px; height: 45px; background: #86EFAC; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.4rem; font-weight: bold; flex-shrink: 0;">3</div>
+                    <div>
+                        <div style="font-size: 1.2rem; font-weight: bold; color: #22C55E; margin-bottom: 5px;">Benchmarking Edge</div>
+                        <div style="font-size: 1.05rem; color: #2D3748;">Evaluar inferencia, energía, térmico y precisión en 3 plataformas SBC</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 4: MARCO TEÓRICO - LAGARIS VS PINN -->
+    <section class="slide" id="slide-4">
+        <h2 class="slide-title">Marco Teórico: Lagaris vs PINN</h2>
+        <div class="content-area">
+            <div class="two-cols">
+                <!-- LAGARIS -->
+                <div style="text-align: center;">
+                    <h3 style="font-size: 1.6rem; color: #5A9CAF; margin-bottom: 15px;">Enfoque Lagaris (1998)</h3>
+                    <div style="background: #E8F4F8; padding: 15px; border-radius: 15px; margin-bottom: 10px;">
+                        <div style="font-size: 1.1rem; font-weight: bold; color: #2D3748;">Solución Trial Compuesta</div>
+                        <div style="font-size: 1.5rem; margin: 10px 0; font-family: monospace;">Ψ(x) = A(x) + F(x,N)</div>
+                    </div>
+                    <img src="figuras/lagarisSolucion.jpeg" alt="Lagaris Solution" style="max-width: 100%; max-height: 280px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                </div>
+
+                <!-- PINN -->
+                <div style="text-align: center;">
+                    <h3 style="font-size: 1.6rem; color: #F4978E; margin-bottom: 15px;">Enfoque PINN (2019)</h3>
+                    <div style="background: #FFF5F3; padding: 15px; border-radius: 15px; margin-bottom: 10px;">
+                        <div style="font-size: 1.1rem; font-weight: bold; color: #2D3748;">Función de Pérdida Física</div>
+                        <div style="font-size: 1.5rem; margin: 10px 0; font-family: monospace;">L = L<sub>PDE</sub> + L<sub>BC</sub></div>
+                    </div>
+                    <img src="figuras/pinnSolucion.png" alt="PINN Framework" style="max-width: 100%; max-height: 280px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 5: PLATAFORMAS DE PRUEBA -->
+    <section class="slide" id="slide-5">
+        <h2 class="slide-title">Plataformas de Prueba</h2>
+        <div class="content-area">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+                <!-- Raspberry Pi -->
+                <div style="background: #FFF5F3; border-radius: 20px; padding: 30px; text-align: center; border: 3px solid #FFB5A7;">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #C75D4D, #F4978E); border-radius: 20px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="50" height="50" fill="white" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                    <h3 style="font-size: 1.6rem; color: #C75D4D; margin-bottom: 15px;">Raspberry Pi 4</h3>
+                    <div style="text-align: left; font-size: 1.1rem;">
+                        <div style="margin: 8px 0;"><strong>CPU:</strong> ARM Cortex-A72</div>
+                        <div style="margin: 8px 0;"><strong>RAM:</strong> 4GB</div>
+                        <div style="margin: 8px 0;"><strong>Framework:</strong> TensorFlow</div>
+                        <div style="margin: 8px 0;"><strong>Tipo:</strong> CPU only</div>
+                    </div>
+                </div>
+
+                <!-- Jetson Nano -->
+                <div style="background: #E8F4F8; border-radius: 20px; padding: 30px; text-align: center; border: 3px solid #89CFF0;">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #5A9CAF, #89CFF0); border-radius: 20px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="50" height="50" fill="white" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                    <h3 style="font-size: 1.6rem; color: #5A9CAF; margin-bottom: 15px;">NVIDIA Jetson Nano</h3>
+                    <div style="text-align: left; font-size: 1.1rem;">
+                        <div style="margin: 8px 0;"><strong>GPU:</strong> 128-core Maxwell</div>
+                        <div style="margin: 8px 0;"><strong>RAM:</strong> 4GB</div>
+                        <div style="margin: 8px 0;"><strong>Framework:</strong> TensorFlow + CUDA</div>
+                        <div style="margin: 8px 0;"><strong>Tipo:</strong> GPU accelerated</div>
+                    </div>
+                </div>
+
+                <!-- ASUS Tinker -->
+                <div style="background: #F0FDF4; border-radius: 20px; padding: 30px; text-align: center; border: 3px solid #86EFAC;">
+                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #22C55E, #86EFAC); border-radius: 20px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                        <svg width="50" height="50" fill="white" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    </div>
+                    <h3 style="font-size: 1.6rem; color: #22C55E; margin-bottom: 15px;">ASUS Tinker Edge T</h3>
+                    <div style="text-align: left; font-size: 1.1rem;">
+                        <div style="margin: 8px 0;"><strong>TPU:</strong> Edge TPU coprocessor</div>
+                        <div style="margin: 8px 0;"><strong>RAM:</strong> 1GB</div>
+                        <div style="margin: 8px 0;"><strong>Framework:</strong> TensorFlow Lite</div>
+                        <div style="margin: 8px 0;"><strong>Tipo:</strong> TPU accelerated</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 6: METODOLOGÍA - DISEÑO EXPERIMENTAL -->
+    <section class="slide" id="slide-6">
+        <h2 class="slide-title">Metodología Experimental</h2>
+        <div class="content-area">
+            <!-- Dos columnas con las imágenes del procedimiento -->
+            <div class="two-cols">
+                <!-- Columna 1: Procedimiento PINN -->
+                <div style="text-align: center;">
+                    <h3 style="font-size: 1.5rem; color: #5A9CAF; margin-bottom: 15px;">Procedimiento Solución PINN</h3>
+                    <img src="figuras/PinnSol.png" alt="PINN Solution Procedure" style="max-width: 100%; max-height: 380px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: white;">
+                    <div style="font-size: 1rem; color: #718096; margin-top: 10px;">Flujo de entrenamiento y evaluación</div>
+                </div>
+
+                <!-- Columna 2: Materiales y Equipos -->
+                <div style="text-align: center;">
+                    <h3 style="font-size: 1.5rem; color: #F4978E; margin-bottom: 15px;">Materiales y Equipos</h3>
+                    <img src="figuras/matEquipos.png" alt="Materials and Equipment" style="max-width: 100%; max-height: 380px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); background: white;">
+                    <div style="font-size: 1rem; color: #718096; margin-top: 10px;">Configuración experimental</div>
+                </div>
+            </div>
+
+            <!-- Resumen del diseño experimental -->
+            <div style="margin-top: 20px;">
+                <div class="flow-diagram">
+                    <div class="flow-item" style="background: #A8D5E5;">900 pts<br>Train</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-item" style="background: #89CFF0;">60 Redes</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-item" style="background: #5A9CAF;">5 Optim.</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-item" style="background: #F4978E;">3 SBCs</div>
+                    <div class="flow-arrow">→</div>
+                    <div class="flow-item" style="background: #C75D4D;">6400 pts<br>Test</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 7: RESULTADOS - CONVERGENCIA -->
+    <section class="slide" id="slide-7">
+        <h2 class="slide-title">Resultados: Convergencia</h2>
+        <div class="content-area">
+            <div class="two-cols">
+                <div style="text-align: center;">
+                    <img src="figuras/fig11consolidad.png" alt="Convergence Behavior" style="max-width: 100%; max-height: 650px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    <div style="font-size: 1rem; color: #718096; margin-top: 10px;">Fig. 1: Comportamiento de Convergencia</div>
+                </div>
+                <div>
+                    <div class="visual-box">
+                        <div class="big-number">10⁻⁴</div>
+                        <div class="big-label">Mejor Error</div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <table class="table-simple" style="font-size: 1.1rem;">
+                            <tr><th>Red</th><th>Error</th><th>Tiempo</th></tr>
+                            <tr><td>5-50</td><td><strong>2×10⁻⁴</strong></td><td>665s</td></tr>
+                            <tr><td>4-50</td><td>4×10⁻⁴</td><td>422s</td></tr>
+                            <tr><td>5-30</td><td>2×10⁻³</td><td>300s</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 8: RESULTADOS - PLATAFORMAS -->
+    <section class="slide" id="slide-8">
+        <h2 class="slide-title">Resultados: Plataformas Edge</h2>
+        <div class="content-area">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px;">
+                <div style="text-align: center;">
+                    <img src="figuras/fig14c.png" alt="Inference Time" style="max-width: 100%; max-height: 300px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div style="font-size: 0.9rem; color: #718096; margin-top: 5px;">Fig. 4: Tiempo Inferencia</div>
+                </div>
+                <div style="text-align: center;">
+                    <img src="figuras/fig15a.png" alt="Power Consumption" style="max-width: 100%; max-height: 300px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div style="font-size: 0.9rem; color: #718096; margin-top: 5px;">Fig. 5: Consumo Energía</div>
+                </div>
+                <div style="text-align: center;">
+                    <img src="figuras/fig16a.png" alt="Thermal Analysis" style="max-width: 100%; max-height: 300px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <div style="font-size: 0.9rem; color: #718096; margin-top: 5px;">Fig. 6: Análisis Térmico</div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 2.5rem;">8-12ms</div>
+                    <div class="stat-label">Jetson Nano</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 2.5rem;">~1W</div>
+                    <div class="stat-label">Consumo</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 2.5rem;"><32°C</div>
+                    <div class="stat-label">Temperatura</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 9: COMPARACIÓN FDM -->
+    <section class="slide" id="slide-9">
+        <h2 class="slide-title">PINN vs FDM</h2>
+        <div class="content-area">
+            <div class="two-cols">
+                <div style="text-align: center;">
+                    <img src="figuras/figure_solutions_50x50.png" alt="PDE Solutions Comparison" style="max-width: 100%; max-height: 380px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    <div style="font-size: 1rem; color: #718096; margin-top: 10px;">Fig. 8: Soluciones Analítica vs PINN vs FDM</div>
+                </div>
+                <div style="text-align: center;">
+                    <img src="figuras/figure_errors_50x50.png" alt="Absolute Error" style="max-width: 100%; max-height: 380px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                    <div style="font-size: 1rem; color: #718096; margin-top: 10px;">Fig. 9: Comparación Error Absoluto</div>
+                </div>
+            </div>
+            <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div style="background: #E8F4F8; padding: 20px; border-radius: 15px; border-left: 5px solid #89CFF0;">
+                    <div style="font-size: 1.3rem; font-weight: bold; color: #5A9CAF; margin-bottom: 10px;">PINN</div>
+                    <div style="font-size: 1.1rem;">Error estocástico en frontera • MSE: 9.69×10⁻⁶</div>
+                </div>
+                <div style="background: #FFF5F3; padding: 20px; border-radius: 15px; border-left: 5px solid #F4978E;">
+                    <div style="font-size: 1.3rem; font-weight: bold; color: #C75D4D; margin-bottom: 10px;">FDM</div>
+                    <div style="font-size: 1.1rem;">Error sistemático en interior • MSE: 7.26×10⁻⁶</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 10: CASO PRÁCTICO 1 -->
+    <section class="slide" id="slide-10">
+        <h2 class="slide-title">Caso: Baterías EV</h2>
+        <div class="content-area">
+            <div class="case-card">
+                <div class="case-title">Gemelo Digital Térmico para BMS</div>
+                <div class="case-points">
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>Sensores solo miden superficie, núcleo invisible</span>
+                    </div>
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>PINN infiere temperatura interna en tiempo real</span>
+                    </div>
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>Detecta hotspots milisegundos antes de propagación</span>
+                    </div>
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>Carga rápida más agresiva pero segura</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 3rem;">ms</div>
+                    <div class="stat-label">Detección anticipada</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 3rem;">Edge</div>
+                    <div class="stat-label">Procesamiento local</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 3rem;">24/7</div>
+                    <div class="stat-label">Monitoreo continuo</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 11: CASO PRÁCTICO 2 -->
+    <section class="slide" id="slide-11">
+        <h2 class="slide-title">Caso: Robótica</h2>
+        <div class="content-area">
+            <div class="case-card">
+                <div class="case-title">Navegación con Campos Potenciales</div>
+                <div class="case-points">
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>Campo potencial satisface ecuación de Poisson</span>
+                    </div>
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>Cálculo en malla fina es prohibitivo en edge</span>
+                    </div>
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>Red neuronal infiere gradiente instantáneamente</span>
+                    </div>
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>Navegación reactiva fluida en tiempo real</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 3rem;">UAV</div>
+                    <div class="stat-label">Drones autónomos</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 3rem;">AGV</div>
+                    <div class="stat-label">Vehículos guiados</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="font-size: 3rem;">RT</div>
+                    <div class="stat-label">Tiempo real</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 12: CASO PRÁCTICO 3 - PCBs -->
+    <section class="slide" id="slide-12">
+        <h2 class="slide-title">Caso: Gestión Térmica PCBs</h2>
+        <div class="content-area">
+            <div class="case-card" style="margin-bottom: 15px;">
+                <div class="case-title">Sistema de Monitoreo Térmico en Tiempo Real</div>
+                <div class="case-points">
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>Ecuación de Poisson: ∇²u = f(x,y) → distribución de calor</span>
+                    </div>
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>PINN 5 capas + Adamax: error 10⁻⁴ sin malla</span>
+                    </div>
+                    <div class="case-point">
+                        <div class="case-bullet"></div>
+                        <span>900 puntos entrenamiento → 6400 puntos inferencia (7:1)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla comparativa de hardware -->
+            <table class="table-simple" style="font-size: 1rem;">
+                <tr>
+                    <th>Plataforma</th>
+                    <th>Latencia</th>
+                    <th>Potencia</th>
+                    <th>Temp. Pico</th>
+                    <th>Recomendación</th>
+                </tr>
+                <tr>
+                    <td><strong>Jetson Nano</strong> (GPU)</td>
+                    <td>8-12 ms</td>
+                    <td>~1.0 W</td>
+                    <td style="color: #22C55E;">32°C</td>
+                    <td>Monitoreo precisión</td>
+                </tr>
+                <tr>
+                    <td><strong>Tinker Edge T</strong> (TPU)</td>
+                    <td>8-10 ms</td>
+                    <td>~0.4 W</td>
+                    <td style="color: #F59E0B;">62°C</td>
+                    <td>Dispositivos portátiles</td>
+                </tr>
+                <tr>
+                    <td><strong>Raspberry Pi 4</strong> (CPU)</td>
+                    <td>20-60 ms</td>
+                    <td>0.6-1.8 W</td>
+                    <td style="color: #EF4444;">80°C</td>
+                    <td>Solo prototipado</td>
+                </tr>
+            </table>
+        </div>
+    </section>
+
+    <!-- SLIDE 13: CONCLUSIONES -->
+    <section class="slide" id="slide-13">
+        <h2 class="slide-title">Conclusiones</h2>
+        <div class="content-area">
+            <div class="conclusion-grid">
+                <div class="conclusion-card">
+                    <div class="conclusion-icon">🎯</div>
+                    <div class="conclusion-title">Precisión</div>
+                    <div class="conclusion-text">Error 10⁻⁴ con ratio 7:1 entrenamiento/verificación</div>
+                </div>
+                <div class="conclusion-card">
+                    <div class="conclusion-icon">⚡</div>
+                    <div class="conclusion-title">Velocidad</div>
+                    <div class="conclusion-text">8-12 ms inferencia en Jetson Nano</div>
+                </div>
+                <div class="conclusion-card">
+                    <div class="conclusion-icon">🔋</div>
+                    <div class="conclusion-title">Eficiencia</div>
+                    <div class="conclusion-text">~1W consumo constante, <32°C</div>
+                </div>
+            </div>
+            <br>
+            <div class="diagram-box" style="text-align: center;">
+                <p style="font-size: 1.8rem; color: #2D3748;">
+                    <strong>Las PINNs son una alternativa viable para resolver EDPs en edge computing</strong>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 14: REFERENCIAS -->
+    <section class="slide" id="slide-14">
+        <h2 class="slide-title">Referencias Clave</h2>
+        <div class="content-area">
+            <div class="ref-list">
+                <div class="ref-item"><span class="ref-num">[6]</span> Lagaris et al. - ANNs for solving PDEs</div>
+                <div class="ref-item"><span class="ref-num">[9]</span> Raissi et al. - PINNs Part I</div>
+                <div class="ref-item"><span class="ref-num">[10]</span> Raissi et al. - PINNs Part II</div>
+                <div class="ref-item"><span class="ref-num">[13]</span> Umuroglu et al. - FINN Framework</div>
+                <div class="ref-item"><span class="ref-num">[18]</span> Shukla et al. - Scalable PINN algorithms</div>
+                <div class="ref-item"><span class="ref-num">[23]</span> Krishnapriyan et al. - PINN failure modes</div>
+                <div class="ref-item"><span class="ref-num">[24]</span> Wang et al. - Gradient flow pathologies</div>
+                <div class="ref-item"><span class="ref-num">[25]</span> Abadi et al. - TensorFlow</div>
+                <div class="ref-item"><span class="ref-num">[27]</span> Paszke et al. - PyTorch</div>
+                <div class="ref-item"><span class="ref-num">[28]</span> Lu et al. - DeepONet</div>
+            </div>
+            <br>
+            <div style="text-align: center; font-size: 1.4rem; color: #5A9CAF;">
+                <strong>Datos disponibles:</strong> https://tinyurl.com/224omkdj
+            </div>
+        </div>
+    </section>
+
+    <!-- SLIDE 15: ARTÍCULO COMPLETO -->
+    <section class="slide" id="slide-15">
+        <h2 class="slide-title">Artículo Completo</h2>
+        <div class="content-area" style="text-align: center;">
+            <div style="background: #F8FBFC; border-radius: 20px; padding: 40px; border: 3px solid #A8D5E5; max-width: 800px; margin: 0 auto;">
+                <div style="font-size: 1.8rem; font-weight: bold; color: #2D3748; margin-bottom: 20px;">
+                    Neural Networks for Solving PDEs on Edge Computing Platforms: A Comprehensive Analysis
+                </div>
+                <div style="font-size: 1.3rem; color: #5A9CAF; margin-bottom: 30px;">
+                    IEEE Access • DOI: 10.1109/ACCESS.2024.0429000
+                </div>
+
+                <div style="margin: 30px 0;">
+                    <a href="access.pdf" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #F4978E, #C75D4D); color: white; padding: 20px 50px; border-radius: 15px; text-decoration: none; font-size: 1.5rem; font-weight: bold; box-shadow: 0 4px 15px rgba(244, 151, 142, 0.4); transition: transform 0.3s;">
+                        📄 Descargar PDF
+                    </a>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px;">
+                    <div style="background: #E8F4F8; padding: 15px; border-radius: 10px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #F4978E;">14</div>
+                        <div style="font-size: 1rem; color: #4A5568;">Páginas</div>
+                    </div>
+                    <div style="background: #E8F4F8; padding: 15px; border-radius: 10px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #F4978E;">28</div>
+                        <div style="font-size: 1rem; color: #4A5568;">Referencias</div>
+                    </div>
+                    <div style="background: #E8F4F8; padding: 15px; border-radius: 10px;">
+                        <div style="font-size: 2rem; font-weight: bold; color: #F4978E;">9</div>
+                        <div style="font-size: 1rem; color: #4A5568;">Figuras</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 40px; font-size: 1.6rem; color: #2D3748;">
+                <strong>¡Gracias por su atención!</strong>
+            </div>
+            <div style="margin-top: 15px; font-size: 1.2rem; color: #718096;">
+                sseguraal@unprg.edu.pe | dcastroc@unprg.edu.pe
+            </div>
+        </div>
+    </section>
+
+    <div class="footer-bar">
+        <img src="logoFoot.png" alt="Logos">
+        <div class="slide-number" id="slideCounter">1 / 14</div>
+    </div>
+
+    <script>
+        const totalSlides = 15;
+        let currentSlide = 1;
+
+        // Create navigation dots
+        const dotsContainer = document.getElementById('dots');
+        for (let i = 1; i <= totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot' + (i === 1 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        function updateSlideCounter() {
+            document.getElementById('slideCounter').textContent = currentSlide + ' / ' + totalSlides;
+            document.querySelectorAll('.dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === currentSlide);
+            });
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            document.getElementById('slide-' + n).scrollIntoView({ behavior: 'smooth' });
+            updateSlideCounter();
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) goToSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) goToSlide(currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Update counter on scroll
+        let scrollTimeout;
+        window.addEventListener('scroll', () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                const slides = document.querySelectorAll('.slide');
+                slides.forEach((slide, index) => {
+                    const rect = slide.getBoundingClientRect();
+                    if (rect.top >= -100 && rect.top < window.innerHeight / 2) {
+                        currentSlide = index + 1;
+                        updateSlideCounter();
+                    }
+                });
+            }, 50);
+        });
+    </script>
+</body>
+</html>
